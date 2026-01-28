@@ -1,0 +1,13 @@
+[project]
+name = "aactools"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "lz4>=4.4.5",
+    "pillow>=12.1.0",
+    "pypng>=0.20220715.0",
+    "pyside6>=6.10.1",
+    "requests>=2.32.5",
+]
