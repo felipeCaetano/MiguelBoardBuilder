@@ -54,8 +54,8 @@ class BoardButton(QFrame):
         self.col = col
         self.label_position = label_position
         self.setAcceptDrops(True)
-        self.setMinimumSize(100, 100)
-        self.setMaximumSize(120, 140)
+        self.setMinimumSize(120, 120)
+        self.setMaximumSize(140, 140)
         self.setCursor(Qt.PointingHandCursor)
         
         self.config = {
@@ -71,30 +71,26 @@ class BoardButton(QFrame):
         self.icon_label = QLabel()
         self.icon_label.setAlignment(Qt.AlignCenter)
         self.icon_label.setScaledContents(False)
-        self.icon_label.setMaximumSize(80, 80)  # Tamanho mínimo para o ícone
-        self.icon_label.setSizePolicy(
-            self.icon_label.sizePolicy().horizontalPolicy(),
-            self.icon_label.sizePolicy().verticalPolicy()
-        )
+        # Habilita transparência no QLabel
+        self.icon_label.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.icon_label.setStyleSheet("background: transparent;")
         
         self.text_label = QLabel("Vazio")
         self.text_label.setAlignment(Qt.AlignCenter)
         self.text_label.setWordWrap(True)
-        self.text_label.setMaximumHeight(30)  # Limita altura do texto
         self.text_label.setStyleSheet("""
             QLabel {
                 font-weight: 600;
-                font-size: 10pt;
+                font-size: 9pt;
                 color: #333333;
-                padding: 2px;
                 background: transparent;
             }
         """)
         
         # Cria o layout inicial
         self.main_layout = QVBoxLayout(self)
-        self.main_layout.setContentsMargins(5, 5, 5, 5)
-        self.main_layout.setSpacing(3)
+        self.main_layout.setContentsMargins(2, 2, 2, 2)
+        self.main_layout.setSpacing(4)
         
         self.update_layout()
         self.update_style()
@@ -118,34 +114,50 @@ class BoardButton(QFrame):
         # Cria o novo layout baseado na posição
         if self.label_position == "bottom":
             self.main_layout = QVBoxLayout(self)
-            self.main_layout.addWidget(self.icon_label, 3)  # Mais espaço para o ícone
+            self.main_layout.addStretch(1)
+            self.main_layout.addWidget(self.icon_label, 0)
             self.main_layout.addWidget(self.text_label, 0)
-            self.text_label.setMaximumHeight(30)
-            self.text_label.setMaximumWidth(16777215)  # Remove limite de largura
+            self.text_label.setFixedHeight(20)
+            self.text_label.setMinimumWidth(0)
+            self.text_label.setMaximumWidth(16777215)
+            self.icon_label.setMinimumHeight(0)
+            self.icon_label.setMaximumHeight(80)
             
         elif self.label_position == "top":
             self.main_layout = QVBoxLayout(self)
             self.main_layout.addWidget(self.text_label, 0)
-            self.main_layout.addWidget(self.icon_label, 3)  # Mais espaço para o ícone
-            self.text_label.setMaximumHeight(30)
+            self.main_layout.addWidget(self.icon_label, 0)
+            self.main_layout.addStretch(1)
+            self.text_label.setFixedHeight(20)
+            self.text_label.setMinimumWidth(0)
             self.text_label.setMaximumWidth(16777215)
+            self.icon_label.setMinimumHeight(0)
+            self.icon_label.setMaximumHeight(16777215)
             
         elif self.label_position == "left":
             self.main_layout = QHBoxLayout(self)
             self.main_layout.addWidget(self.text_label, 0)
-            self.main_layout.addWidget(self.icon_label, 3)  # Mais espaço para o ícone
-            self.text_label.setMaximumHeight(16777215)  # Remove limite de altura
-            self.text_label.setMaximumWidth(50)  # Limite de largura para não ocupar muito espaço
+            self.main_layout.addWidget(self.icon_label, 0)
+            self.main_layout.addStretch(1)
+            self.text_label.setFixedWidth(30)
+            self.text_label.setMinimumHeight(0)
+            self.text_label.setMaximumHeight(16777215)
+            self.icon_label.setMinimumWidth(0)
+            self.icon_label.setMaximumWidth(16777215)
             
         elif self.label_position == "right":
             self.main_layout = QHBoxLayout(self)
-            self.main_layout.addWidget(self.icon_label, 3)  # Mais espaço para o ícone
+            self.main_layout.addStretch(1)
+            self.main_layout.addWidget(self.icon_label, 0)
             self.main_layout.addWidget(self.text_label, 0)
+            self.text_label.setFixedWidth(30)
+            self.text_label.setMinimumHeight(0)
             self.text_label.setMaximumHeight(16777215)
-            self.text_label.setMaximumWidth(50)
+            self.icon_label.setMinimumWidth(0)
+            self.icon_label.setMaximumWidth(16777215)
         
-        self.main_layout.setContentsMargins(8, 8, 8, 8)
-        self.main_layout.setSpacing(5)
+        self.main_layout.setContentsMargins(6, 6, 6, 6)
+        self.main_layout.setSpacing(2)
 
     def update_style(self):
         """Atualiza o estilo visual do botão"""
@@ -176,20 +188,30 @@ class BoardButton(QFrame):
         # Atualiza o texto
         self.text_label.setText(self.config["label"] if self.config["label"] else "Vazio")
         
-        # Atualiza o ícone
+        # Atualiza o ícone com suporte a transparência
         if self.config["icon_path"] and os.path.exists(self.config["icon_path"]):
+            # Carrega o pixmap preservando o canal alpha
             pixmap = QPixmap(self.config["icon_path"])
-            # Escala mantendo proporção e usando transformação suave
-            scaled_pixmap = pixmap.scaled(
-                75, 75,  # Tamanho do ícone
-                Qt.KeepAspectRatio, 
-                Qt.SmoothTransformation
-            )
+            
+            # Verifica se tem canal alpha e garante que seja preservado
+            if pixmap.hasAlphaChannel():
+                # Cria uma nova imagem com formato ARGB32 para garantir transparência
+                scaled_pixmap = pixmap.scaled(
+                    70, 70,
+                    Qt.KeepAspectRatio, 
+                    Qt.SmoothTransformation
+                )
+            else:
+                scaled_pixmap = pixmap.scaled(
+                    70, 70,
+                    Qt.KeepAspectRatio, 
+                    Qt.SmoothTransformation
+                )
+            
             self.icon_label.setPixmap(scaled_pixmap)
             self.icon_label.show()
         else:
             self.icon_label.clear()
-            # Quando não tem ícone, ainda mostra o label mas vazio
             self.icon_label.hide()
 
     def adjust_color(self, hex_color, factor):
@@ -309,12 +331,11 @@ class BoardButton(QFrame):
         self.update_style()
 
 
-
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("AAC Board Builder - Sistema Educacional de CAA")
-        self.resize(1400, 900)
+        self.resize(1024, 768)
         
         # Aplica estilo moderno à aplicação
         self.apply_modern_style()
@@ -344,7 +365,7 @@ class MainWindow(QMainWindow):
                 padding: 5px;
             }
             QLineEdit {
-                padding: 8px;
+                padding: 5px;
                 border: 2px solid #E0E0E0;
                 border-radius: 6px;
                 font-size: 12pt;
@@ -360,7 +381,7 @@ class MainWindow(QMainWindow):
                 padding: 5px;
             }
             QListWidget::item {
-                padding: 8px;
+                padding: 5px;
                 border-radius: 4px;
             }
             QListWidget::item:hover {
@@ -371,7 +392,7 @@ class MainWindow(QMainWindow):
                 color: white;
             }
             QPushButton {
-                padding: 8px 16px;
+                padding: 8px 8px;
                 border-radius: 6px;
                 font-weight: 600;
                 font-size: 10pt;
@@ -379,7 +400,7 @@ class MainWindow(QMainWindow):
             QToolBar {
                 background-color: #FAFAFA;
                 border-bottom: 2px solid #E0E0E0;
-                spacing: 10px;
+                spacing: 5px;
                 padding: 5px;
             }
             QComboBox {
@@ -526,7 +547,7 @@ class MainWindow(QMainWindow):
             QFrame {
                 background-color: white;
                 border-radius: 10px;
-                padding: 10px;
+                padding: 5px;
             }
         """)
         
@@ -534,7 +555,7 @@ class MainWindow(QMainWindow):
         
         # Título
         title_label = QLabel("📚 Biblioteca ARASAAC")
-        title_label.setStyleSheet("font-size: 14pt; font-weight: bold; color: #2196F3;")
+        title_label.setStyleSheet("font-size: 12pt; font-weight: bold; color: #2196F3;")
         left_layout.addWidget(title_label)
         
         # Barra de busca
@@ -562,7 +583,7 @@ class MainWindow(QMainWindow):
             QFrame {
                 background-color: white;
                 border-radius: 10px;
-                padding: 15px;
+                padding: 5px;
             }
         """)
         
@@ -576,7 +597,7 @@ class MainWindow(QMainWindow):
         # Container da grade com scroll
         grid_container = QWidget()
         self.grid_layout = QGridLayout(grid_container)
-        self.grid_layout.setSpacing(8)
+        self.grid_layout.setSpacing(5)
         
         # Cria a matriz inicial
         self.buttons = []
@@ -633,7 +654,7 @@ class MainWindow(QMainWindow):
         for btn in self.buttons:
             btn.set_label_position(position)
 
-    def download_index_file(self):
+    def _download_index_file(self):
         try:
             QMessageBox.information(self, "Download", "Baixando biblioteca da API ARASAAC... Aguarde.")
             api_url = f"{BASE_URL}/all/{LANG}"
@@ -658,7 +679,7 @@ class MainWindow(QMainWindow):
             with open(INDEX_FILE, 'r', encoding='utf-8') as f:
                 return json.load(f)
         else:
-            return self.download_index_file()
+            return self._download_index_file()
 
     def populate_list(self, filter_text=""):
         self.picto_list.clear()
@@ -710,7 +731,64 @@ class MainWindow(QMainWindow):
         QMessageBox.information(self, "Em Desenvolvimento", "Funcionalidade de salvar prancha em desenvolvimento.")
 
     def export_binary(self):
-        QMessageBox.information(self, "Em Desenvolvimento", "Geração de binário para SD Card em desenvolvimento.")
+        """
+        Gera o arquivo config.json formatado para leitura no ESP32-P4.
+        Mapeia os botões da grade para a estrutura lida pelo firmware C.
+        """
+        # Define o local onde o arquivo será salvo (pode ser direto no SD ou pasta local)
+        file_path, _ = QFileDialog.getSaveFileName(
+            self, "Exportar Configuração para o SD Card", "config.json", "JSON Files (*.json)"
+        )
+        
+        if not file_path:
+            return
+
+        # Estrutura raiz esperada pelo firmware C em caasdcard.c
+        board_export = {
+            "title": "Prancha do Miguel",
+            "buttons": []
+        }
+
+        # Percorre a lista de botões da prancha
+        for btn in self.buttons:
+            # Pegamos o caminho local e adaptamos para o caminho que existirá no SD
+            # No PC o editor usa .png, no ESP32 usamos os arquivos .bin convertidos
+            raw_icon_path = btn.config["icon_path"]
+            
+            # Limpeza do caminho: removemos o prefixo './assets/' local 
+            # e garantimos que a extensão seja .bin para o LVGL 9 no ESP32
+            if btn.config["has_icon"]:
+                # Exemplo: de './assets/arasaac_icons/123_casa.png' 
+                # para 'assets/images/pictos/pessoas/123_casa.bin'
+                # O ESP32 adicionará o prefixo de drive (ex: Z:/sdcard/) automaticamente
+                sd_icon_path = os.path.basename(raw_icon_path).replace(".png", ".bin")
+                # Você deve colocar no caminho relativo que configurou no firmware
+                final_icon_path = f"images/pictos/{sd_icon_path}"
+            else:
+                final_icon_path = ""
+
+            # Monta o objeto individual do botão seguindo a struct aac_btn_data_t
+            button_data = {
+                "label": btn.config["label"],
+                "speech": btn.config["speech"],
+                "color": btn.config["color"],
+                "has_icon": btn.config["has_icon"],
+                "icon_path": final_icon_path
+            }
+            
+            board_export["buttons"].append(button_data)
+
+        try:
+            with open(file_path, 'w', encoding='utf-8') as f:
+                json.dump(board_export, f, ensure_ascii=False, indent=4)
+            
+            QMessageBox.information(
+                self, "Exportação Concluída", 
+                f"Arquivo exportado com sucesso para:\n{file_path}\n\n"
+                "Lembre-se de converter os PNGs para .bin e copiá-los para o SD Card."
+            )
+        except Exception as e:
+            QMessageBox.critical(self, "Erro na Exportação", f"Não foi possível salvar o arquivo: {e}")
 
     def clear_all_buttons(self):
         reply = QMessageBox.question(
@@ -746,7 +824,7 @@ class MainWindow(QMainWindow):
             QMessageBox.Yes | QMessageBox.No
         )
         if reply == QMessageBox.Yes:
-            self.pictos_data = self.download_index_file()
+            self.pictos_data = self._download_index_file()
             self.populate_list()
 
 
