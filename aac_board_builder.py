@@ -198,10 +198,12 @@ class BoardButton(QFrame):
         self.setStyleSheet(frame_style)
 
         # Atualiza o texto
-        self.text_label.setText(self.config["label"] if self.config["label"] else "Vazio")
+        self.text_label.setText(
+            self.config["label"] if self.config["label"] else "Vazio")
 
         # Atualiza o ícone com suporte a transparência
-        if self.config["icon_path"] and os.path.exists(self.config["icon_path"]):
+        if (self.config["icon_path"]
+                and os.path.exists(self.config["icon_path"])):
             # Carrega o pixmap preservando o canal alpha
             pixmap = QPixmap(self.config["icon_path"])
 
@@ -244,7 +246,8 @@ class BoardButton(QFrame):
             original_color = self.config['color']
             self.setStyleSheet(f"""
                 BoardButton {{
-                    background-color: {self.adjust_color(original_color, 0.85)};
+                    background-color: {self.adjust_color(
+                original_color, 0.85)};
                     border: 2px solid #2196F3;
                     border-radius: 12px;
                 }}
@@ -261,7 +264,9 @@ class BoardButton(QFrame):
     def dragEnterEvent(self, event):
         if event.mimeData().hasText():
             event.accept()
-            self.setStyleSheet(self.styleSheet() + "border: 3px dashed #4CAF50;")
+            self.setStyleSheet(
+                self.styleSheet() + "border: 3px dashed #4CAF50;"
+            )
 
     def dragLeaveEvent(self, event):
         self.update_style()
@@ -271,8 +276,12 @@ class BoardButton(QFrame):
         self.config["label"] = data['name']
         self.config["speech"] = data['name']
         self.config["has_icon"] = True
-        filename = data['name'].replace(' ', '_').replace('?', '').replace('!', '')
-        self.config["icon_path"] = os.path.join(ICONS_DIR, f"{data['id']}_{filename}.png")
+        filename = data['name'].replace(' ', '_').replace('?', '')
+        filename = filename.replace('!', '')
+        self.config["icon_path"] = os.path.join(
+            ICONS_DIR,
+            f"{data['id']}_{filename}.png"
+        )
         self.update_style()
 
     def contextMenuEvent(self, event):
@@ -282,7 +291,9 @@ class BoardButton(QFrame):
         edit_action = menu.addAction("✏️ Editar")
         color_action = menu.addAction("🎨 Mudar Cor")
         clear_action = menu.addAction("🗑️ Limpar")
-        hide_action = menu.addAction("👁️ Ocultar" if not self.config["is_hidden"] else "👁️ Mostrar")
+        hide_action = menu.addAction(
+            "👁️ Ocultar" if not self.config["is_hidden"] else "👁️ Mostrar"
+        )
 
         action = menu.exec(event.globalPos())
 
@@ -307,7 +318,9 @@ class BoardButton(QFrame):
         layout.addRow("Texto do Botão:", label_input)
         layout.addRow("Fala (Speech):", speech_input)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons = QDialogButtonBox(
+            QDialogButtonBox.Ok | QDialogButtonBox.Cancel
+        )
         buttons.accepted.connect(dialog.accept)
         buttons.rejected.connect(dialog.reject)
         layout.addRow(buttons)
@@ -354,7 +367,6 @@ class MainWindow(QMainWindow):
         self.rows_spin = QSpinBox()
         self.label_position_combo = QComboBox()
         self.setWindowTitle("AAC Board Builder - Sistema Educacional de CAA")
-        # self.setBaseSize(QSize(1024, 768))
 
         # Aplica estilo moderno à aplicação
         self.apply_modern_style()
@@ -570,8 +582,12 @@ class MainWindow(QMainWindow):
 
         # Posição do Label
         toolbar.addWidget(QLabel(" Posição do Texto:"))
-        self.label_position_combo.setStyleSheet("color: #1C1C1C; background-color: #F5F5F5;")
-        self.label_position_combo.addItems(["Embaixo", "Em Cima", "Esquerda", "Direita"])
+        self.label_position_combo.setStyleSheet(
+            "color: #1C1C1C; background-color: #F5F5F5;"
+        )
+        self.label_position_combo.addItems(
+            ["Embaixo", "Em Cima", "Esquerda", "Direita"]
+        )
         self.label_position_combo.currentTextChanged.connect(self.change_label_position)
         toolbar.addWidget(self.label_position_combo)
 
@@ -582,7 +598,9 @@ class MainWindow(QMainWindow):
         self.rows_spin.setMinimum(2)
         self.rows_spin.setMaximum(12)
         self.rows_spin.setFixedHeight(28)
-        self.rows_spin.setStyleSheet("color: #1C1C1C; background-color: #F5F5F5;")
+        self.rows_spin.setStyleSheet(
+            "color: #1C1C1C; background-color: #F5F5F5;"
+        )
         self.rows_spin.setValue(self.grid_rows)
         self.rows_spin.valueChanged.connect(self.update_grid_size)
         toolbar.addWidget(self.rows_spin)
@@ -591,7 +609,9 @@ class MainWindow(QMainWindow):
         self.cols_spin.setMinimum(2)
         self.cols_spin.setMaximum(15)
         self.cols_spin.setFixedHeight(28)
-        self.cols_spin.setStyleSheet("color: #1C1C1C; background-color: #F5F5F5;")
+        self.cols_spin.setStyleSheet(
+            "color: #1C1C1C; background-color: #F5F5F5;"
+        )
         self.cols_spin.setValue(self.grid_cols)
         self.cols_spin.valueChanged.connect(self.update_grid_size)
         toolbar.addWidget(self.cols_spin)
@@ -627,16 +647,19 @@ class MainWindow(QMainWindow):
                 padding: 5px;
             }
         """)
-
         left_layout = QVBoxLayout(left_panel)
 
         # Título
         title_label = QLabel("📚 Biblioteca ARASAAC")
-        title_label.setStyleSheet("font-size: 12pt; font-weight: bold; color: #2196F3;")
+        title_label.setStyleSheet(
+            "font-size: 12pt; font-weight: bold; color: #2196F3;"
+        )
         left_layout.addWidget(title_label)
 
         # Barra de busca
-        self.search_bar.setPlaceholderText("🔍 Buscar pictograma (ex: casa, comer, água)...")
+        self.search_bar.setPlaceholderText(
+            "🔍 Buscar pictograma (ex: casa, comer, água)..."
+        )
         self.search_bar.textChanged.connect(self.filter_pictos)
         left_layout.addWidget(self.search_bar)
 
@@ -648,7 +671,9 @@ class MainWindow(QMainWindow):
 
         # Info
         info_label = QLabel("💡 Arraste os pictogramas para a prancha")
-        info_label.setStyleSheet("font-size: 9pt; color: #000; font-weight: normal;")
+        info_label.setStyleSheet(
+            "font-size: 9pt; color: #000; font-weight: normal;"
+        )
         left_layout.addWidget(info_label)
 
         # --- PAINEL DIREITO: PRANCHA ---
@@ -668,7 +693,9 @@ class MainWindow(QMainWindow):
 
         # Título
         board_title = QLabel("🎨 Editor de Prancha CAA")
-        board_title.setStyleSheet("font-size: 14pt; font-weight: bold; color: #2196F3;")
+        board_title.setStyleSheet(
+            "font-size: 14pt; font-weight: bold; color: #2196F3;"
+        )
         right_layout.addWidget(board_title)
 
         # Container da grade com scroll
@@ -715,7 +742,9 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "Confirmar Alteração",
-            f"Deseja realmente alterar a grade para {self.grid_rows}x{self.grid_cols}?\nIsso irá limpar a prancha atual.",
+            f"Deseja realmente alterar a grade para"
+            f" {self.grid_rows}x{self.grid_cols}?\n"
+            f"Isso irá limpar a prancha atual.",
             QMessageBox.Yes | QMessageBox.No
         )
 
@@ -732,7 +761,11 @@ class MainWindow(QMainWindow):
 
     def _download_index_file(self):
         try:
-            QMessageBox.information(self, "Download", "Baixando biblioteca da API ARASAAC... Aguarde.")
+            QMessageBox.information(
+                self,
+                "Download",
+                "Baixando biblioteca da API ARASAAC... Aguarde."
+            )
             api_url = f"{BASE_URL}/all/{LANG}"
             response = requests.get(api_url, timeout=30)
             response.raise_for_status()
@@ -743,11 +776,19 @@ class MainWindow(QMainWindow):
             with open(INDEX_FILE, 'w', encoding='utf-8') as f:
                 json.dump(pictos, f, ensure_ascii=False, indent=4)
 
-            QMessageBox.information(self, "Sucesso", "Download concluído e arquivo salvo!")
+            QMessageBox.information(
+                self,
+                "Sucesso",
+                "Download concluído e arquivo salvo!"
+            )
             return pictos
 
         except Exception as e:
-            QMessageBox.critical(self, "Erro", f"Erro ao buscar lista da API: {e}")
+            QMessageBox.critical(
+                self,
+                "Erro",
+                f"Erro ao buscar lista da API: {e}"
+            )
             return []
 
     def load_index(self):
@@ -764,7 +805,10 @@ class MainWindow(QMainWindow):
 
         for p in self.pictos_data:
             keywords_list = p.get('keywords', [])
-            match = any(search_term in str(kw.get('keyword', '')).lower() for kw in keywords_list)
+            match = any(
+                search_term in str(kw.get('keyword', '')).lower()
+                for kw in keywords_list
+            )
 
             if match:
                 self.picto_list.addItem(PictogramItem(p))
@@ -794,17 +838,26 @@ class MainWindow(QMainWindow):
         reply = QMessageBox.question(
             self,
             "Nova Prancha",
-            "Deseja criar uma nova prancha? Todas as alterações não salvas serão perdidas.",
+            "Deseja criar uma nova prancha?\n"
+            "Todas as alterações não salvas serão perdidas.",
             QMessageBox.Yes | QMessageBox.No
         )
         if reply == QMessageBox.Yes:
             self.create_grid()
 
     def open_board(self):
-        QMessageBox.information(self, "Em Desenvolvimento", "Funcionalidade de abrir prancha em desenvolvimento.")
+        QMessageBox.information(
+            self,
+            "Em Desenvolvimento",
+            "Funcionalidade de abrir prancha em desenvolvimento."
+        )
 
     def save_board(self):
-        QMessageBox.information(self, "Em Desenvolvimento", "Funcionalidade de salvar prancha em desenvolvimento.")
+        QMessageBox.information(
+            self,
+            "Em Desenvolvimento",
+            "Funcionalidade de salvar prancha em desenvolvimento."
+        )
 
     def export_binary(self):
         """
@@ -813,7 +866,10 @@ class MainWindow(QMainWindow):
         """
         # Define o local onde o arquivo será salvo (pode ser direto no SD ou pasta local)
         file_path, _ = QFileDialog.getSaveFileName(
-            self, "Exportar Configuração para o SD Card", "config.json", "JSON Files (*.json)"
+            self,
+            "Exportar Configuração para o SD Card",
+            "config.json",
+            "JSON Files (*.json)"
         )
 
         if not file_path:
@@ -837,7 +893,8 @@ class MainWindow(QMainWindow):
                 # Exemplo: de './assets/arasaac_icons/123_casa.png'
                 # para 'assets/images/pictos/pessoas/123_casa.bin'
                 # O ESP32 adicionará o prefixo de drive (ex: Z:/sdcard/) automaticamente
-                sd_icon_path = os.path.basename(raw_icon_path).replace(".png", ".bin")
+                sd_icon_path = os.path.basename(
+                    raw_icon_path).replace(".png", ".bin")
                 # Você deve colocar no caminho relativo que configurou no firmware
                 final_icon_path = f"images/pictos/{sd_icon_path}"
             else:
@@ -859,12 +916,17 @@ class MainWindow(QMainWindow):
                 json.dump(board_export, f, ensure_ascii=False, indent=4)
 
             QMessageBox.information(
-                self, "Exportação Concluída",
+                self,
+                "Exportação Concluída",
                 f"Arquivo exportado com sucesso para:\n{file_path}\n\n"
-                "Lembre-se de converter os PNGs para .bin e copiá-los para o SD Card."
+                "Lembre-se de converter os PNGs para .bin e copiá-los"
+                " para o SD Card."
             )
         except Exception as e:
-            QMessageBox.critical(self, "Erro na Exportação", f"Não foi possível salvar o arquivo: {e}")
+            QMessageBox.critical(
+                self,
+                "Erro na Exportação",
+                f"Não foi possível salvar o arquivo: {e}")
 
     def clear_all_buttons(self):
         reply = QMessageBox.question(
